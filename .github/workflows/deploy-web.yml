@@ -1,10 +1,6 @@
 name: Dang trang web
+# Trang đang được đăng thẳng lên Cloudflare, không qua tệp này. Chỉ bấm chạy khi đã thêm CF_API_TOKEN, GH_PAT, APP_PASSWORD vào Secrets.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "web/**"
-      - ".github/workflows/deploy-web.yml"
   workflow_dispatch:
 
 # đường truyền đứng im 20 giây thì git tự bỏ, checkout thử lại ngay (từng treo 9 phút)
@@ -20,7 +16,7 @@ jobs:
         working-directory: web
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: a81755e30df6cc0a5b3220aa64278e2a
+      CLOUDFLARE_ACCOUNT_ID: cf239a008c7f0aed95688654df45a1ee
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -15,7 +15,7 @@ on:
       ph_ref:
         description: "Nhánh của kho Phim-hay"
         required: false
-        default: "main"
+        default: "6e4d2c6e0134b4d4209656e32a1f874f4ee70699"
 
 permissions:
   contents: write
@@ -41,7 +41,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: kenhgt247/Phim-hay
-          ref: ${{ inputs.ph_ref || 'main' }}
+          ref: ${{ inputs.ph_ref || '6e4d2c6e0134b4d4209656e32a1f874f4ee70699' }}
           path: ph
           persist-credentials: false
           sparse-checkout: |
@@ -80,6 +80,7 @@ jobs:
           JOB: ${{ inputs.job }}
         run: |
           printf '%s' "$JOB" > job.json
+          sed -i 's|^BRAND = .*|BRAND = "PHIM HOẠT HÌNH"|' ph/phim3/studio.py   # không để tên kênh cũ khi ô Tên kênh trống
           cd ph/phim3 && ~/venv/bin/python -u chay_web.py ../../job.json ../../out
       - name: Dua video len
         if: always()
