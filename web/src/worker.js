@@ -1,4 +1,4 @@
-// HD Vẽ Tay – Du Học Hải Dương.
+// Làm phim từ kịch bản. Bản chép từ kho kenhgt247/video, đã bỏ thương hiệu cũ.
 // Trang web chỉ nhận kịch bản và chuyển lệnh; video được dựng trên GitHub Actions và lưu ở mục Releases.
 import PAGE from './page.html';
 import KC_PAGE from './ke_chuyen.html';
@@ -218,10 +218,10 @@ const PH_MOTIONS = ['nhẹ nhàng', 'gật đầu', 'lắc đầu', 'nghiêng đ
 const PH_SCENES = ['Sân bay B7', 'Sân nhà', 'Phòng khách', 'Bếp nhà', 'Phòng ngủ', 'Băng chuyền hành lý', 'Máy bay', 'Đại học', 'Lớp học',
   'Thư viện', 'Ký túc xá', 'Văn phòng du học', 'Căng tin', 'Chợ đêm', 'Nhà hàng', 'Bếp nhà hàng', 'Cửa hàng tiện lợi', 'Tàu điện',
   'Đường phố', 'Bệnh viện', 'Ngân hàng', 'Công viên', 'Đón taxi', 'Lễ tốt nghiệp', 'Chợ Tết'];
-const PH_BRAND = 'BÙI VĂN BẮC / CHUYỆN DU HỌC';
+const PH_BRAND = 'PHIM HOẠT HÌNH';
 const PH_USER = 'phim_hay/nhan_vat';
 function phRaw(env, path) {
-  return fetch(`https://raw.githubusercontent.com/kenhgt247/Phim-hay/${env.PH_REF || 'main'}/phim3/${path}`, { cf: { cacheTtl: 300 } });
+  return fetch(`https://raw.githubusercontent.com/kenhgt247/Phim-hay/${env.PH_REF || '6e4d2c6e0134b4d4209656e32a1f874f4ee70699'}/phim3/${path}`, { cf: { cacheTtl: 300 } });
 }
 function phSlug(name) {
   return String(name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D')
@@ -324,7 +324,7 @@ export default {
     }
     if (p === '/manifest.webmanifest') {
       return new Response(JSON.stringify({
-        name: 'HD Vẽ Tay – Du Học Hải Dương', short_name: 'Vẽ Tay', start_url: '/', scope: '/', display: 'standalone',
+        name: 'Làm phim từ kịch bản', short_name: 'Làm phim', start_url: '/', scope: '/', display: 'standalone',
         background_color: '#f7f3e9', theme_color: '#2046aa', lang: 'vi',
         icons: [{ src: '/icon-180.png', sizes: '180x180', type: 'image/png' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }],
       }), { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'public, max-age=3600' } });
@@ -383,7 +383,7 @@ export default {
           intro: !!d.intro, subs: d.subs !== false, kenh: String(d.kenh ?? '').slice(0, 60), giong,
         });
         if (job.length > 60000) return err('Kịch bản quá dài.');
-        const r = await gh(env, `/actions/workflows/${PH_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job, ph_ref: env.PH_REF || 'main' } }) });
+        const r = await gh(env, `/actions/workflows/${PH_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job, ph_ref: env.PH_REF || '6e4d2c6e0134b4d4209656e32a1f874f4ee70699' } }) });
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
         return json({ ok: true, id });
       }

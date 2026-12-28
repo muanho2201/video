@@ -1,4 +1,8 @@
-# Xưởng video: dán kịch bản, ra video
+# Làm phim từ kịch bản
+
+> Kho này là bản chép có chỉnh sửa từ [kenhgt247/video](https://github.com/kenhgt247/video) của tác giả gốc (Bùi Văn Bắc, Du Học Hải Dương). Mã và hình thuộc về tác giả, xem mục [Quyền sử dụng](#quyền-sử-dụng). Bản này chỉ để học và dùng riêng.
+>
+> Đã đổi: bỏ logo, số điện thoại, tên kênh của tác giả. Muốn gắn thương hiệu của mình: thêm `engine/assets/logo.png`, điền `DEFAULT_PHONE` và `NHAN_KENH` trong `engine/lam_video.py`. Trang web được đăng thẳng lên Cloudflare, khoá GitHub và mật khẩu nằm trong Cloudflare, không nằm trong kho này. Phần hướng dẫn bên dưới là của tác giả gốc.
 
 Phần mềm chạy trên trình duyệt, biến **một kịch bản chữ** thành **video hoàn chỉnh**: có hình, nhân vật diễn, giọng đọc tiếng Việt, phụ đề, nhạc nền và ảnh bìa. Dùng được trên điện thoại và máy tính.
 

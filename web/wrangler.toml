@@ -1,12 +1,13 @@
-name = "hdvetay"
+name = "lam-phim"
 main = "src/worker.js"
 compatibility_date = "2025-01-01"
 workers_dev = true
 
 [vars]
-REPO = "kenhgt247/video"
+REPO = "muanho2201/video"
 # Nhánh của kho Phim-hay dùng để dựng phim hoạt hình 2D
-PH_REF = "main"
+# Ghim đúng bản đã xem mã, để kho kia đổi mã thì máy dựng ở đây không chạy theo
+PH_REF = "6e4d2c6e0134b4d4209656e32a1f874f4ee70699"
 
 # Máy tự vẽ đồ vật và bối cảnh còn thiếu ở trang Phim Anime (Workers AI, dùng phần miễn phí mỗi ngày)
 [ai]

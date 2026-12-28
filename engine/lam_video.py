@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""HD Vẽ Tay – dựng video vẽ tay du học từ kịch bản.
+"""Vẽ tay – dựng video vẽ tay từ kịch bản.
 
 Cách chạy:  python engine/lam_video.py job.json out/
 job.json:   {"id": "...", "script": "<kịch bản>", "voice": "auto:nam"}
@@ -28,7 +28,9 @@ SCX, SCY = 540, 830                       # tâm vùng nội dung trên màn hì
 SUB_Y = 1440
 VIEW0, VIEW1 = 300, 1372                   # phần bảng không bị dải tên phim và phụ đề che
 PER_CHAPTER = 8                           # tối đa số ô nội dung trên một bảng
-DEFAULT_PHONE = 'Hotline/Zalo: 0912 434 666'
+DEFAULT_PHONE = ''                        # điền số của bạn nếu muốn mọi video đều có
+NHAN_KENH = ''                            # chữ trong nhãn xanh góc trên video và trên ảnh bìa, vd 'KÊNH CỦA TÔI'
+LOGO = os.path.join(HERE, 'assets', 'logo.png')   # logo của bạn; chưa có tệp này thì máy vẽ hình trái tim ở ô cuối và không in logo
 GAP = 0.32                                # nghỉ giữa các ô
 OVERVIEW = 1.15                           # lùi máy xem toàn cảnh cuối chương (ngắn + có tiếng vút để không bị hẫng)
 LEAD = 0.25
@@ -346,7 +348,7 @@ def photo_items(path, k=0):
 
 
 def logo_items():
-    lg = Image.open(A + 'logo.png').convert('RGBA'); lg.thumbnail((520, 500))
+    lg = Image.open(LOGO if os.path.exists(LOGO) else A + 'ket.png').convert('RGBA'); lg.thumbnail((520, 500))
     a = np.asarray(lg).copy()
     cm = a[:, :, 3] > 30
     res = stroke.brush(a, cm)
@@ -744,11 +746,13 @@ def top_band():
     al = np.ones(300, np.float32); al[230:] = np.linspace(1, 0, 70)
     band[:, :, 3] = (al[:, None] * 255).astype(np.uint8)
     im = Image.fromarray(band)
-    logo = Image.open(A + 'logo.png').convert('RGBA'); logo.thumbnail((240, 122))
-    im.alpha_composite(logo, (64, 140))
-    d = ImageDraw.Draw(im); f = F(34, 'Bold'); t = 'CHUYỆN DU HỌC'; tw = d.textlength(t, font=f)
-    d.rounded_rectangle((W - 170 - tw - 60, 164, W - 170, 226), radius=31, fill=BLUE)
-    d.text((W - 170 - tw - 30, 172), t, font=f, fill='white')
+    if os.path.exists(LOGO):
+        logo = Image.open(LOGO).convert('RGBA'); logo.thumbnail((240, 122))
+        im.alpha_composite(logo, (64, 140))
+    if NHAN_KENH:
+        d = ImageDraw.Draw(im); f = F(34, 'Bold'); t = NHAN_KENH; tw = d.textlength(t, font=f)
+        d.rounded_rectangle((W - 170 - tw - 60, 164, W - 170, 226), radius=31, fill=BLUE)
+        d.text((W - 170 - tw - 30, 172), t, font=f, fill='white')
     return np.asarray(im).copy()
 
 
@@ -939,12 +943,13 @@ def make_cover(b, title, outpath):
     d = ImageDraw.Draw(im)
     # nhãn chủ đề
     t = KB.khong_dau(title + ' ' + b['say'])
-    tag = 'DU HỌC ĐÀI LOAN' if 'dai loan' in t else ('DU HỌC HÀN QUỐC' if ('han quoc' in t or 'topik' in t) else 'CHUYỆN DU HỌC')
+    tag = 'DU HỌC ĐÀI LOAN' if 'dai loan' in t else ('DU HỌC HÀN QUỐC' if ('han quoc' in t or 'topik' in t) else NHAN_KENH)
     if b.get('image', '').startswith('truong/') or re.search(r'\btap \d+', t):
         tag = 'MỖI NGÀY MỘT TRƯỜNG'
-    f = F(46, 'ExtraBold'); tw = d.textlength(tag, font=f)
-    d.rounded_rectangle(((W - tw) / 2 - 36, 300, (W + tw) / 2 + 36, 376), radius=38, fill=BLUE)
-    d.text(((W - tw) / 2, 310), tag, font=f, fill='white')
+    if tag:
+        f = F(46, 'ExtraBold'); tw = d.textlength(tag, font=f)
+        d.rounded_rectangle(((W - tw) / 2 - 36, 300, (W + tw) / 2 + 36, 376), radius=38, fill=BLUE)
+        d.text(((W - tw) / 2, 310), tag, font=f, fill='white')
     # tiêu đề viết tay thật to
     big = hand_text(b['big'], 190 if len(b['big']) <= 10 else 150, RED, 980)
     y = 410
@@ -965,8 +970,9 @@ def make_cover(b, title, outpath):
     al = np.zeros(H, np.float32); al[1440:1700] = np.linspace(0, 0.78, 260); al[1700:] = 0.78
     g[:, :, 3] = (al[:, None] * 255).astype(np.uint8)
     im.alpha_composite(Image.fromarray(g))
-    logo = Image.open(A + 'logo.png').convert('RGBA'); logo.thumbnail((170, 150))
-    im.alpha_composite(logo, (W - logo.width - 60, 1500))
+    if os.path.exists(LOGO):
+        logo = Image.open(LOGO).convert('RGBA'); logo.thumbnail((170, 150))
+        im.alpha_composite(logo, (W - logo.width - 60, 1500))
     im.convert('RGB').save(outpath, quality=92)
     return outpath
 
@@ -1057,8 +1063,8 @@ def make(job, outdir):
     if not blocks:
         raise RuntimeError('Kịch bản trống.')
     if not any(b['cta'] for b in blocks):
-        blocks.append({'big': 'Inbox Du Học Hải Dương', 'small': '', 'num': None, 'img': 'logo', 'cta': True,
-                       'say': 'Cần tư vấn, inbox Du Học Hải Dương nhé.'})
+        blocks.append({'big': 'Cảm ơn bạn đã xem!', 'small': '', 'num': None, 'img': 'logo', 'cta': True,
+                       'say': 'Cảm ơn bạn đã xem video.'})
     cta = [b for b in blocks if b['cta']][-1]
     blocks = [b for b in blocks if not b['cta']] + [cta]           # ô kết luôn ở cuối
     used = []
@@ -1080,9 +1086,8 @@ def make(job, outdir):
     phone = (job['phone'] if 'phone' in job else DEFAULT_PHONE).strip()
     want_cta = job.get('cta', True)
     last = blocks[-1]
-    if want_cta or phone:                                          # ô kết luôn: Inbox Du Học Hải Dương + hotline
-        if not re.match(r'(?i)\s*(bình luận|comment)\s+\S', last['big']):    # "Bình luận SÙNG HỮU": giữ từ khóa trên bảng
-            last['big'] = 'Inbox Du Học Hải Dương'
+    if want_cta or phone:                                          # ô kết: giữ chữ trong kịch bản, thêm số điện thoại nếu có
+        last['big'] = last['big'] or 'Cảm ơn bạn đã xem!'
         last['small'] = phone or last['small']
     if want_cta:                                                   # tự thêm lời nhắc thả tim / lưu / theo dõi nếu chưa có
         low = last['say'].lower()
